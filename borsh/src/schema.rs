@@ -903,3 +903,20 @@ impl BorshSchema for core::net::IpAddr {
         ip_addr_std_derive_impl::IpAddr::declaration()
     }
 }
+
+#[cfg(feature = "bytes")]
+impl BorshSchema for bytes::Bytes {
+    fn add_definitions_recursively(definitions: &mut BTreeMap<Declaration, Definition>) {
+        let definition = Definition::Sequence {
+            length_width: Definition::DEFAULT_LENGTH_WIDTH,
+            length_range: Definition::DEFAULT_LENGTH_RANGE,
+            elements: u8::declaration(),
+        };
+        add_definition(Self::declaration(), definition, definitions);
+        u8::add_definitions_recursively(definitions);
+    }
+
+    fn declaration() -> Declaration {
+        "Bytes".into()
+    }
+}
